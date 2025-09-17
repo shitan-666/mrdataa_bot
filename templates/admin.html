@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لوحة الأدمن - MrData Bot Hub</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #0d6efd, #1c1c1c);
+    color: #f8f9fa;
+    min-height: 100vh;
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+}
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.card {
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+    background-color: rgba(255,255,255,0.95);
+    color: #000;
+    transform: translateY(50px);
+    opacity: 0;
+    animation: fadeInUp 1s forwards;
+    margin-bottom: 20px;
+}
+@keyframes fadeInUp {
+    to { transform: translateY(0); opacity: 1; }
+}
+.btn-approve { background-color: #198754; transition: 0.3s; }
+.btn-approve:hover { background-color: #157347; transform: scale(1.05); }
+.btn-reject { background-color: #dc3545; transition: 0.3s; }
+.btn-reject:hover { background-color: #b02a37; transform: scale(1.05); }
+.btn-stop { background-color: #fd7e14; transition: 0.3s; }
+.btn-stop:hover { background-color: #e8590c; transform: scale(1.05); }
+.header-telegram { font-size: 1.2rem; color: #0d6efd; font-weight: 600; }
+.alert { border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+footer { color: #adb5bd; margin-top: 50px; }
+</style>
+</head>
+<body>
+<div class="container mt-5">
+
+    <!-- Header -->
+    <div class="text-center mb-5">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" style="height:80px;" class="mb-3">
+        <h1 class="fw-bold mt-3">لوحة الأدمن - MrData Bot Hub <i class="bi bi-shield-lock-fill text-warning"></i></h1>
+        <p class="text-light fs-5">إدارة الطلبات والموافقة على تشغيل البوتات</p>
+        <p class="header-telegram">تابعنا على تليجرام: <a href="https://t.me/TheRealMrData" target="_blank">@TheRealMrData</a></p>
+    </div>
+
+    <!-- نموذج كلمة السر -->
+    {% if not session.get('admin_authenticated') %}
+    <form method="POST" class="mb-4">
+        <div class="input-group">
+            <input type="password" name="password" class="form-control" placeholder="كلمة السر">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-lock-fill"></i> دخول</button>
+        </div>
+    </form>
+    {% endif %}
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'success' if category=='success' else 'danger' }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- Requests Cards -->
+    {% if session.get('admin_authenticated') %}
+        {% if requests %}
+        {% for user_id, data in requests.items() %}
+        <div class="card p-4">
+            <h4 class="mb-3"><i class="bi bi-person-circle"></i> طلب المستخدم: {{ user_id }}</h4>
+            <p><strong>توكن البوت:</strong> {{ data.token }}</p>
+            <p><strong>ID الجروب:</strong> {{ data.group_id }}</p>
+            <p><strong>عدد الرسائل:</strong> {{ data.messages|length }}</p>
+            <p><strong>تأخير:</strong> {{ data.delay }} ثانية</p>
+            <div class="d-flex justify-content-between mt-3">
+                <a href="{{ url_for('approve_request', user_id=user_id, group_id=data.group_id) }}" class="btn btn-approve btn-lg"><i class="bi bi-check-circle"></i> موافقة</a>
+                <a href="{{ url_for('reject_request', user_id=user_id, group_id=data.group_id) }}" class="btn btn-reject btn-lg"><i class="bi bi-x-circle"></i> رفض</a>
+                <a href="{{ url_for('stop_bots') }}" class="btn btn-stop btn-lg"><i class="bi bi-stop-circle"></i> إيقاف البوت</a>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="text-center text-light">
+            <p>📭 لا توجد طلبات حالية</p>
+        </div>
+        {% endif %}
+    {% endif %}
+
+    <!-- Footer -->
+    <footer class="text-center mt-5 mb-3">
+        &copy; 2025 MrData. جميع الحقوق محفوظة. تابعنا على تليجرام: <a href="https://t.me/TheRealMrData" target="_blank">@TheRealMrData</a>
+    </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
